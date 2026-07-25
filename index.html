@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الدردشة</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+    input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; }
+    button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .hidden { display: none; }
+    #chat-box { height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 8px; display: flex; flex-direction: column; }
+    .msg { background: #e9ecef; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; max-width: 80%; width: fit-content; text-align: right; }
+    .msg.me { background: #007bff; color: white; align-self: flex-end; }
+    .sender { font-size: 10px; opacity: 0.8; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الدخول والتسجيل -->
+  <div id="auth-screen" class="card">
+    <h2>مرحباً بك</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="password" placeholder="كلمة المرور">
+    <button onclick="login()">تسجيل الدخول</button>
+    <button onclick="register()" style="background:#28a745;">إنشاء حساب جديد</button>
+  </div>
+
+  <!-- شاشة المحادثة -->
+  <div id="chat-screen" class="card hidden">
+    <h3>غرفة الدردشة</h3>
+    <p id="user-display" style="font-size:12px; color:gray; margin-bottom:10px;"></p>
+    <div id="chat-box"></div>
+    <div style="display:flex; gap:5px;">
+      <input type="text" id="message-input" placeholder="اكتب رسالة...">
+      <button onclick="sendMessage()" style="width: auto; padding: 0 15px;">إرسال</button>
+    </div>
+    <button onclick="logout()" style="background:#dc3545; margin-top:15px;">خروج</button>
+  </div>
+
+  <!-- مكتبات Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // إعدادات Firebase الخاصة بك
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmT_FxLeHk32Q0TuziPAIFeLFzYBDdjCw",
+      authDomain: "myemailchat.firebaseapp.com",
+      projectId: "myemailchat",
+      storageBucket: "myemailchat.firebasestorage.app",
+      messagingSenderId: "390697767737",
+      appId: "1:390697767737:web:3de6a5b5ca453bd4c1cee8"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // متابعة حالة المستخدم
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('chat-screen').classList.remove('hidden');
+        document.getElementById('user-display').innerText = "مسجل كـ: " + user.email;
+        loadMessages();
+      } else {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('chat-screen').classList.add('hidden');
+      }
+    });
+
+    function register() {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      auth.createUserWithEmailAndPassword(email, pass).catch(err => alert(err.message));
+    }
+
+    function login() {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      auth.signInWithEmailAndPassword(email, pass).catch(err => alert(err.message));
+    }
+
+    function logout() {
+      auth.signOut();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      db.collection('messages').add({
+        text: text,
+        sender: auth.currentUser.email,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      input.value = '';
+    }
+
+    function loadMessages() {
+      db.collection('messages').orderBy('timestamp', 'asc')
+        .onSnapshot(snapshot => {
+          const chatBox = document.getElementById('chat-box');
+          chatBox.innerHTML = '';
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            const isMe = data.sender === auth.currentUser.email;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg ${isMe ? 'me' : ''}`;
+            msgDiv.innerHTML = `<span class="sender">${data.sender}</span>${data.text}`;
+            chatBox.appendChild(msgDiv);
+          });
+          chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    }
+  </script>
+</body>
+</html>
+
