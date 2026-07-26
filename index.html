@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>واتساب ويب - محادثات خاصة</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #d1dbe1; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    body { background-color: #d1dbe1; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
     
-    .app-container { width: 100%; max-width: 900px; height: 95vh; background: #fff; border-radius: 12px; display: flex; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    .app-container { width: 100%; max-width: 900px; height: 100vh; background: #fff; display: flex; overflow: hidden; }
     
     /* شاشة التسجيل */
     .auth-card { width: 90%; max-width: 400px; margin: auto; padding: 25px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
@@ -18,36 +18,47 @@
     .auth-card button.secondary { background: #128c7e; }
 
     /* الشاشة الرئيسية للدردشة */
-    .chat-app { display: flex; width: 100%; height: 100%; }
-    .sidebar { width: 35%; background: #f0f2f5; border-left: 1px solid #d1d7db; display: flex; flex-direction: column; }
-    .main-chat { width: 65%; display: flex; flex-direction: column; background: #efeae2; }
+    .chat-app { display: flex; width: 100%; height: 100%; flex-direction: column; }
+    
+    /* الشريط الجانبي (للهاتف) */
+    .sidebar { width: 100%; height: auto; max-height: 35vh; background: #f0f2f5; border-bottom: 1px solid #d1d7db; display: flex; flex-direction: column; }
+    
+    /* منطقة الدردشة (للهاتف) */
+    .main-chat { width: 100%; flex: 1; display: flex; flex-direction: column; background: #efeae2; overflow: hidden; }
 
-    /* الشريط الجانبي */
-    .user-header { padding: 15px; background: #edd8f0; background: #f0f2f5; border-bottom: 1px solid #d1d7db; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+    .user-header { padding: 10px 15px; background: #f0f2f5; border-bottom: 1px solid #d1d7db; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
     .search-box { padding: 10px; background: #fff; border-bottom: 1px solid #e9edef; display: flex; gap: 5px; }
-    .search-box input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 20px; outline: none; }
-    .search-box button { padding: 8px 12px; background: #128c7e; color: white; border: none; border-radius: 20px; cursor: pointer; }
+    .search-box input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
+    .search-box button { padding: 8px 12px; background: #128c7e; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; }
 
     .chat-list { flex: 1; overflow-y: auto; }
-    .chat-item { padding: 15px; border-bottom: 1px solid #e9edef; cursor: pointer; transition: 0.2s; }
-    .chat-item:hover, .chat-item.active { background: #f5f6f6; }
+    .chat-item { padding: 10px 15px; border-bottom: 1px solid #e9edef; cursor: pointer; transition: 0.2s; font-size: 14px; }
+    .chat-item:hover, .chat-item.active { background: #e9ebeb; }
 
     /* منطقة الرسائل */
-    .chat-header { padding: 15px; background: #f0f2f5; border-bottom: 1px solid #d1d7db; font-weight: bold; color: #111b21; }
-    .messages-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .chat-header { padding: 12px 15px; background: #f0f2f5; border-bottom: 1px solid #d1d7db; font-weight: bold; color: #111b21; }
+    .messages-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 
     /* فقاعات الرسائل */
-    .message { max-width: 65%; padding: 9px 14px; border-radius: 8px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
+    .message { max-width: 80%; padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
     .message.sent { align-self: flex-start; background: #d9fdd3; color: #111b21; border-top-right-radius: 0; }
     .message.received { align-self: flex-end; background: #ffffff; color: #111b21; border-top-left-radius: 0; box-shadow: 0 1px 0.5px rgba(11,20,26,.13); }
     .message .sender-name { font-size: 11px; color: #667781; margin-bottom: 3px; font-weight: bold; }
 
     /* مدخل الرسالة */
-    .chat-input-area { padding: 10px 15px; background: #f0f2f5; display: flex; gap: 10px; align-items: center; }
-    .chat-input-area input { flex: 1; padding: 12px; border: none; border-radius: 8px; outline: none; font-size: 15px; }
-    .chat-input-area button { padding: 12px 20px; background: #00a884; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .chat-input-area { padding: 10px; background: #f0f2f5; display: flex; gap: 8px; align-items: center; }
+    .chat-input-area input { flex: 1; padding: 12px; border: none; border-radius: 24px; outline: none; font-size: 14px; }
+    .chat-input-area button { padding: 12px 20px; background: #00a884; color: white; border: none; border-radius: 24px; font-weight: bold; cursor: pointer; }
 
     .hidden { display: none !important; }
+
+    /* تحسينات لشاشات الكمبيوتر الكبيرة إن استخدمتها لاحقاً */
+    @media (min-width: 768px) {
+      .app-container { height: 95vh; border-radius: 12px; }
+      .chat-app { flex-direction: row; }
+      .sidebar { width: 35%; max-height: none; border-bottom: none; border-left: 1px solid #d1d7db; }
+      .main-chat { width: 65%; }
+    }
   </style>
 </head>
 <body>
@@ -55,7 +66,7 @@
   <!-- شاشة التسجيل -->
   <div id="auth-screen" class="auth-card">
     <h2>تطبيق المحادثات</h2>
-    <input type="text" id="username" placeholder="اسم المستخدم (Username)">
+    <input type="text" id="username" placeholder="اسم المستخدم (مثال: أحمد)">
     <input type="email" id="email" placeholder="البريد الإلكتروني">
     <input type="password" id="password" placeholder="كلمة المرور">
     <button onclick="register()">إنشاء حساب جديد</button>
@@ -64,26 +75,26 @@
 
   <!-- الشاشة الرئيسية -->
   <div id="chat-app" class="app-container hidden">
-    <!-- الشريط الجانبي -->
+    <!-- الشريط الجانبي (الأعلى في الهاتف) -->
     <div class="sidebar">
       <div class="user-header">
         <span id="my-username">مستخدم</span>
-        <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer;">خروج</button>
+        <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer; font-weight:bold;">خروج</button>
       </div>
       <div class="search-box">
-        <input type="text" id="search-input" placeholder="ابحث بالإيميل أو الاسم...">
+        <input type="text" id="search-input" placeholder="ابحث بإيميل صديقك...">
         <button onclick="startDirectChat()">محادثة</button>
       </div>
       <div class="chat-list" id="chat-list">
         <div class="chat-item active" onclick="selectChat('global')">
-          <strong>العام (الجميع)</strong>
+          <strong>الدردشة العامة (الجميع)</strong>
         </div>
       </div>
     </div>
 
-    <!-- واجهة الشات -->
+    <!-- واجهة الشات (الأسفل في الهاتف) -->
     <div class="main-chat">
-      <div class="chat-header" id="current-chat-title">الغرفة العامة</div>
+      <div class="chat-header" id="current-chat-title">الدردشة العامة</div>
       <div class="messages-box" id="messages-box"></div>
       <div class="chat-input-area">
         <input type="text" id="message-input" placeholder="اكتب رسالة...">
@@ -98,6 +109,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <script>
+    // مفاتيحك الصحيحة لا تغيرها
     const firebaseConfig = {
       apiKey: "AIzaSyDMT_FxLeHk3ZQ0TuziPAIFeLFzYBDdjCw",
       authDomain: "myemailchat.firebaseapp.com",
@@ -155,7 +167,7 @@
 
     function logout() { auth.signOut(); }
 
-    function selectChat(chatId, title = 'الغرفة العامة') {
+    function selectChat(chatId, title = 'الدردشة العامة') {
       activeChatId = chatId;
       document.getElementById('current-chat-title').innerText = title;
       loadMessages();
@@ -167,7 +179,7 @@
 
       db.collection('users').where('email', '==', query).get().then(snapshot => {
         if (snapshot.empty) {
-          alert('لم يتم العثور على مستخدم بهذا البريد');
+          alert('لم يتم العثور على مستخدم بهذا البريد. تأكد من إيميله.');
         } else {
           const targetUser = snapshot.docs[0].data();
           const chatId = [currentUser.uid, targetUser.uid].sort().join('_');
