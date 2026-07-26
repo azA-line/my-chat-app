@@ -3,101 +3,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>واتساب ويب - محادثات خاصة</title>
+  <title>دردشة النخبة - VIP Chat</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #d1dbe1; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; outline: none; }
     
-    .app-container { width: 100%; max-width: 900px; height: 100vh; background: #fff; display: flex; overflow: hidden; }
+    /* الخلفية الأساسية سوداء قاتمة */
+    body { background-color: #000000; color: #ffffff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
     
-    /* شاشة التسجيل */
-    .auth-card { width: 90%; max-width: 400px; margin: auto; padding: 25px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
-    .auth-card h2 { margin-bottom: 20px; color: #075e54; }
-    .auth-card input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
-    .auth-card button { width: 100%; padding: 12px; background: #25d366; border: none; color: white; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px; }
-    .auth-card button.secondary { background: #128c7e; }
+    /* === المؤثرات الفضائية والإشعاعات === */
+    #cosmic-effects {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none;
+      transition: opacity 1.2s ease-in-out; /* انتقال ناعم للاختفاء */
+    }
+    
+    /* الإشعاع من الحواف */
+    #cosmic-effects::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      box-shadow: inset 0 0 100px rgba(255, 215, 0, 0.15), inset 0 0 150px rgba(0, 191, 255, 0.15), inset 0 0 200px rgba(0, 250, 154, 0.1);
+      animation: edgePulse 6s infinite alternate ease-in-out;
+    }
+    
+    @keyframes edgePulse {
+      0% { box-shadow: inset 0 0 80px rgba(255, 215, 0, 0.1), inset 0 0 120px rgba(0, 191, 255, 0.2); }
+      50% { box-shadow: inset 0 0 150px rgba(0, 250, 154, 0.15), inset 0 0 80px rgba(255, 255, 255, 0.1); }
+      100% { box-shadow: inset 0 0 100px rgba(0, 191, 255, 0.2), inset 0 0 150px rgba(255, 215, 0, 0.1); }
+    }
 
-    /* الشاشة الرئيسية للدردشة */
-    .chat-app { display: flex; width: 100%; height: 100%; flex-direction: column; }
-    
-    /* الشريط الجانبي (للهاتف) */
-    .sidebar { width: 100%; height: auto; max-height: 35vh; background: #f0f2f5; border-bottom: 1px solid #d1d7db; display: flex; flex-direction: column; }
-    
-    /* منطقة الدردشة (للهاتف) */
-    .main-chat { width: 100%; flex: 1; display: flex; flex-direction: column; background: #efeae2; overflow: hidden; }
+    /* النجوم المتحركة والثابتة */
+    .star { position: absolute; background: white; border-radius: 50%; opacity: 0; animation: flash linear infinite; }
+    @keyframes flash {
+      0% { opacity: 0; transform: translateY(0); }
+      50% { opacity: 0.8; }
+      100% { opacity: 0; transform: translateY(-30px); }
+    }
 
-    .user-header { padding: 10px 15px; background: #f0f2f5; border-bottom: 1px solid #d1d7db; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
-    .search-box { padding: 10px; background: #fff; border-bottom: 1px solid #e9edef; display: flex; gap: 5px; }
-    .search-box input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
-    .search-box button { padding: 8px 12px; background: #128c7e; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; }
+    /* === حاوية التطبيق === */
+    .app-container { position: relative; z-index: 1; width: 100%; max-width: 900px; height: 100vh; display: flex; overflow: hidden; background: transparent; }
+    
+    /* شاشة التسجيل الفاخرة */
+    .auth-card { position: relative; z-index: 1; width: 90%; max-width: 400px; margin: auto; padding: 35px 25px; background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(10px); border: 1px solid #333; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); text-align: center; }
+    .auth-card h2 { margin-bottom: 25px; color: #4db8ff; text-transform: uppercase; letter-spacing: 2px; font-weight: 300; }
+    .auth-card input { width: 100%; padding: 14px; margin: 10px 0; background: #0a0a0a; border: 1px solid #222; color: #fff; border-radius: 8px; font-size: 15px; transition: border 0.3s; }
+    .auth-card input:focus { border-color: #4db8ff; }
+    .auth-card button { width: 100%; padding: 14px; background: linear-gradient(45deg, #0052cc, #0088ff); border: none; color: white; font-weight: bold; font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 15px; transition: transform 0.2s, box-shadow 0.2s; }
+    .auth-card button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 136, 255, 0.4); }
+    .auth-card button.secondary { background: transparent; border: 1px solid #4db8ff; color: #4db8ff; margin-top: 10px; }
+
+    /* === تخطيط الشاشة الرئيسية === */
+    .chat-app { display: flex; width: 100%; height: 100%; flex-direction: column; background: #000000; }
+    
+    /* الشريط الجانبي (منطقة البحث والمستخدمين) */
+    .sidebar { width: 100%; height: auto; max-height: 35vh; background: #080808; border-bottom: 1px solid #1a1a1a; display: flex; flex-direction: column; }
+    
+    .user-header { padding: 15px; background: #050505; border-bottom: 1px solid #1a1a1a; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #e0e0e0; }
+    .search-box { padding: 12px; background: #080808; display: flex; gap: 8px; border-bottom: 1px solid #1a1a1a; }
+    .search-box input { flex: 1; padding: 10px 15px; background: #111; border: 1px solid #222; color: #fff; border-radius: 20px; font-size: 14px; }
+    .search-box button { padding: 10px 20px; background: #0088ff; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; }
 
     .chat-list { flex: 1; overflow-y: auto; }
-    .chat-item { padding: 10px 15px; border-bottom: 1px solid #e9edef; cursor: pointer; transition: 0.2s; font-size: 14px; }
-    .chat-item:hover, .chat-item.active { background: #e9ebeb; }
+    .chat-item { padding: 12px 15px; border-bottom: 1px solid #111; cursor: pointer; transition: 0.3s; font-size: 15px; color: #ccc; }
+    .chat-item:hover, .chat-item.active { background: #151515; color: #fff; border-left: 3px solid #0088ff; }
 
-    /* منطقة الرسائل */
-    .chat-header { padding: 12px 15px; background: #f0f2f5; border-bottom: 1px solid #d1d7db; font-weight: bold; color: #111b21; }
-    .messages-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    /* === منطقة الدردشة الفاخرة === */
+    .main-chat { width: 100%; flex: 1; display: flex; flex-direction: column; background: #000000; overflow: hidden; }
+    
+    .chat-header { padding: 15px; background: #050505; border-bottom: 1px solid #1a1a1a; font-weight: bold; color: #fff; text-align: center; letter-spacing: 1px; }
+    .messages-box { flex: 1; padding: 20px 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 
-    /* فقاعات الرسائل */
-    .message { max-width: 80%; padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
-    .message.sent { align-self: flex-start; background: #d9fdd3; color: #111b21; border-top-right-radius: 0; }
-    .message.received { align-self: flex-end; background: #ffffff; color: #111b21; border-top-left-radius: 0; box-shadow: 0 1px 0.5px rgba(11,20,26,.13); }
-    .message .sender-name { font-size: 11px; color: #667781; margin-bottom: 3px; font-weight: bold; }
+    /* تصميم فقاعات الرسائل كما طلبت */
+    .message { max-width: 85%; padding: 10px 15px; border-radius: 12px; font-size: 15px; line-height: 1.5; word-wrap: break-word; position: relative; }
+    
+    /* رسائلك (يمين) */
+    .message.sent { align-self: flex-start; background: #111b24; border: 1px solid #1d3247; border-top-right-radius: 2px; }
+    /* نصوص زرقاء فاخرة داخل الفقاعة */
+    .message.sent .msg-text { color: #4db8ff; font-weight: 500; }
+    
+    /* رسائل الطرف الآخر (يسار) */
+    .message.received { align-self: flex-end; background: #151515; border: 1px solid #222; border-top-left-radius: 2px; }
+    .message.received .msg-text { color: #73c8ff; font-weight: 500; }
+    
+    .message .sender-name { font-size: 11px; color: #555; margin-bottom: 4px; font-weight: bold; text-transform: uppercase; }
 
     /* مدخل الرسالة */
-    .chat-input-area { padding: 10px; background: #f0f2f5; display: flex; gap: 8px; align-items: center; }
-    .chat-input-area input { flex: 1; padding: 12px; border: none; border-radius: 24px; outline: none; font-size: 14px; }
-    .chat-input-area button { padding: 12px 20px; background: #00a884; color: white; border: none; border-radius: 24px; font-weight: bold; cursor: pointer; }
+    .chat-input-area { padding: 15px; background: #050505; border-top: 1px solid #1a1a1a; display: flex; gap: 10px; align-items: center; }
+    .chat-input-area input { flex: 1; padding: 14px; background: #111; border: 1px solid #222; color: #fff; border-radius: 24px; font-size: 15px; }
+    .chat-input-area input:focus { border-color: #0088ff; }
+    .chat-input-area button { padding: 14px 24px; background: #0088ff; color: white; border: none; border-radius: 24px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+    .chat-input-area button:hover { background: #0066cc; }
 
     .hidden { display: none !important; }
-
-    /* تحسينات لشاشات الكمبيوتر الكبيرة إن استخدمتها لاحقاً */
-    @media (min-width: 768px) {
-      .app-container { height: 95vh; border-radius: 12px; }
-      .chat-app { flex-direction: row; }
-      .sidebar { width: 35%; max-height: none; border-bottom: none; border-left: 1px solid #d1d7db; }
-      .main-chat { width: 65%; }
-    }
   </style>
 </head>
 <body>
 
+  <!-- المؤثرات الفضائية -->
+  <div id="cosmic-effects"></div>
+
   <!-- شاشة التسجيل -->
   <div id="auth-screen" class="auth-card">
-    <h2>تطبيق المحادثات</h2>
-    <input type="text" id="username" placeholder="اسم المستخدم (مثال: أحمد)">
+    <h2>VIP Access</h2>
+    <input type="text" id="username" placeholder="اسم المستخدم (Username)">
     <input type="email" id="email" placeholder="البريد الإلكتروني">
     <input type="password" id="password" placeholder="كلمة المرور">
-    <button onclick="register()">إنشاء حساب جديد</button>
-    <button class="secondary" onclick="login()">تسجيل الدخول</button>
+    <button onclick="register()">تسجيل الدخول / إنشاء حساب</button>
   </div>
 
   <!-- الشاشة الرئيسية -->
   <div id="chat-app" class="app-container hidden">
-    <!-- الشريط الجانبي (الأعلى في الهاتف) -->
+    <!-- الشريط الجانبي -->
     <div class="sidebar">
       <div class="user-header">
-        <span id="my-username">مستخدم</span>
-        <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer; font-weight:bold;">خروج</button>
+        <span id="my-username" style="color: #4db8ff;">@مستخدم</span>
+        <button onclick="logout()" style="background:none; border:none; color:#ff4444; cursor:pointer; font-weight:bold;">تسجيل الخروج</button>
       </div>
       <div class="search-box">
-        <input type="text" id="search-input" placeholder="ابحث بإيميل صديقك...">
-        <button onclick="startDirectChat()">محادثة</button>
+        <input type="text" id="search-input" placeholder="ابحث بالـ Username أو الإيميل..." onfocus="hideEffects()" onblur="checkEffects()">
+        <button onclick="startDirectChat()">بحث ومحادثة</button>
       </div>
       <div class="chat-list" id="chat-list">
         <div class="chat-item active" onclick="selectChat('global')">
-          <strong>الدردشة العامة (الجميع)</strong>
+          <strong>الردهة العامة (الجميع)</strong>
         </div>
       </div>
     </div>
 
-    <!-- واجهة الشات (الأسفل في الهاتف) -->
+    <!-- واجهة الشات -->
     <div class="main-chat">
-      <div class="chat-header" id="current-chat-title">الدردشة العامة</div>
+      <div class="chat-header" id="current-chat-title">الردهة العامة</div>
       <div class="messages-box" id="messages-box"></div>
       <div class="chat-input-area">
-        <input type="text" id="message-input" placeholder="اكتب رسالة...">
+        <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." onfocus="hideEffects()" onblur="checkEffects()">
         <button onclick="sendMessage()">إرسال</button>
       </div>
     </div>
@@ -109,7 +144,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <script>
-    // مفاتيحك الصحيحة لا تغيرها
+    // إعدادات Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyDMT_FxLeHk3ZQ0TuziPAIFeLFzYBDdjCw",
       authDomain: "myemailchat.firebaseapp.com",
@@ -127,65 +162,114 @@
     let activeChatId = 'global';
     let unsubscribeMessages = null;
 
+    // توليد النجوم الفضائية
+    function generateStars() {
+      const cosmicBg = document.getElementById('cosmic-effects');
+      for (let i = 0; i < 60; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.width = star.style.height = (Math.random() * 2 + 1) + 'px';
+        star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        star.style.animationDelay = (Math.random() * 2) + 's';
+        cosmicBg.appendChild(star);
+      }
+    }
+    generateStars();
+
+    // التحكم في المؤثرات (تختفي عند التركيز أو في المحادثات الخاصة)
+    function hideEffects() {
+      document.getElementById('cosmic-effects').style.opacity = '0';
+    }
+    function checkEffects() {
+      if (activeChatId === 'global' && !document.getElementById('search-input').matches(':focus') && !document.getElementById('message-input').matches(':focus')) {
+        document.getElementById('cosmic-effects').style.opacity = '1';
+      }
+    }
+
     auth.onAuthStateChanged(user => {
       if (user) {
         currentUser = user;
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('chat-app').classList.remove('hidden');
-        document.getElementById('my-username').innerText = user.displayName || user.email.split('@')[0];
+        document.getElementById('my-username').innerText = '@' + (user.displayName || user.email.split('@')[0]);
         loadMessages();
       } else {
         document.getElementById('auth-screen').classList.remove('hidden');
         document.getElementById('chat-app').classList.add('hidden');
+        document.getElementById('cosmic-effects').style.opacity = '1';
       }
     });
 
     function register() {
       const email = document.getElementById('email').value;
       const pass = document.getElementById('password').value;
-      const username = document.getElementById('username').value;
+      const username = document.getElementById('username').value.trim();
 
-      if (!username) return alert('يرجى كتابة اسم المستخدم');
+      if (!email || !pass) return alert('يرجى إدخال البريد وكلمة المرور');
 
-      auth.createUserWithEmailAndPassword(email, pass)
-        .then(res => {
-          res.user.updateProfile({ displayName: username });
-          db.collection('users').doc(res.user.uid).set({
-            uid: res.user.uid,
-            username: username,
-            email: email
-          });
-        })
-        .catch(err => alert(err.message));
-    }
-
-    function login() {
-      const email = document.getElementById('email').value;
-      const pass = document.getElementById('password').value;
-      auth.signInWithEmailAndPassword(email, pass).catch(err => alert(err.message));
+      // محاولة تسجيل الدخول أولاً، إذا فشل نقوم بإنشاء حساب
+      auth.signInWithEmailAndPassword(email, pass).catch(err => {
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+           if(!username) return alert('لإنشاء حساب جديد، يرجى كتابة اسم المستخدم (Username)');
+           auth.createUserWithEmailAndPassword(email, pass).then(res => {
+              res.user.updateProfile({ displayName: username });
+              db.collection('users').doc(res.user.uid).set({
+                uid: res.user.uid,
+                username: username.toLowerCase(), // حفظ كحروف صغيرة لتسهيل البحث
+                email: email.toLowerCase()
+              });
+           }).catch(e => alert(e.message));
+        } else {
+           alert(err.message);
+        }
+      });
     }
 
     function logout() { auth.signOut(); }
 
-    function selectChat(chatId, title = 'الدردشة العامة') {
+    function selectChat(chatId, title = 'الردهة العامة') {
       activeChatId = chatId;
       document.getElementById('current-chat-title').innerText = title;
+      
+      // إخفاء المؤثرات كلياً عند دخول محادثة خاصة
+      if (chatId !== 'global') {
+         hideEffects();
+      } else {
+         checkEffects();
+      }
       loadMessages();
     }
 
-    function startDirectChat() {
-      const query = document.getElementById('search-input').value.trim();
+    // دالة البحث المزدوج (باسم المستخدم أو الإيميل)
+    async function startDirectChat() {
+      let query = document.getElementById('search-input').value.trim().toLowerCase();
       if (!query) return;
 
-      db.collection('users').where('email', '==', query).get().then(snapshot => {
+      try {
+        // 1. البحث باستخدام اسم المستخدم أولاً
+        let snapshot = await db.collection('users').where('username', '==', query).get();
+        
+        // 2. إذا لم يجد شيئاً، يبحث بالإيميل
         if (snapshot.empty) {
-          alert('لم يتم العثور على مستخدم بهذا البريد. تأكد من إيميله.');
+          snapshot = await db.collection('users').where('email', '==', query).get();
+        }
+
+        if (snapshot.empty) {
+          alert('لم يتم العثور على أي مستخدم بهذا الاسم أو الإيميل. تأكد من الكتابة.');
         } else {
           const targetUser = snapshot.docs[0].data();
+          // منع المستخدم من مراسلة نفسه
+          if(targetUser.uid === currentUser.uid) return alert('لا يمكنك بدء محادثة مع نفسك.');
+          
           const chatId = [currentUser.uid, targetUser.uid].sort().join('_');
-          selectChat(chatId, targetUser.username || targetUser.email);
+          selectChat(chatId, '@' + (targetUser.username || targetUser.email));
+          document.getElementById('search-input').value = '';
         }
-      });
+      } catch(error) {
+        alert("حدث خطأ أثناء البحث: " + error.message);
+      }
     }
 
     function sendMessage() {
@@ -201,6 +285,7 @@
       });
 
       input.value = '';
+      input.focus(); // إبقاء التركيز على مربع الكتابة
     }
 
     function loadMessages() {
@@ -221,14 +306,22 @@
             msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
             msgDiv.innerHTML = `
               <div class="sender-name">${isMe ? 'أنت' : data.senderName}</div>
-              <div>${data.text}</div>
+              <div class="msg-text">${data.text}</div>
             `;
             msgBox.appendChild(msgDiv);
           });
+          // النزول لآخر رسالة تلقائياً
           msgBox.scrollTop = msgBox.scrollHeight;
         });
     }
+
+    // السماح بالإرسال عند الضغط على Enter
+    document.getElementById('message-input').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+    document.getElementById('search-input').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') startDirectChat();
+    });
   </script>
 </body>
 </html>
-
